@@ -23,6 +23,8 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.entrance;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.StaleBiscuit;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.GuidePage;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.Guidebook;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
@@ -96,7 +98,35 @@ public class EntranceRoom extends StandardRoom {
 		}
 
 		placeEarlyGuidePages(level, this);
+		placeStartingRoomItems(level, this);
 
+	}
+
+	//kaizo: a previous adventurer's leftovers, dropped on floor 1's starting room.
+	//for now this always rolls the same item; once we have more candidates this
+	//should pick from weighted chances, the same way createEntrance() does above.
+	private static ArrayList<Class<? extends Item>> startingRoomLoot = new ArrayList<>();
+	static {
+		startingRoomLoot.add(StaleBiscuit.class);
+	}
+
+	public static void placeStartingRoomItems(Level level, Room r){
+		if (Dungeon.depth != 1) return;
+
+		//use a separate generator here so meta progression doesn't affect levelgen
+		Random.pushGenerator();
+
+		int pos;
+		do {
+			//can't be on bottom row of tiles
+			pos = level.pointToCell(new Point( Random.IntRange( r.left + 1, r.right - 1 ),
+					Random.IntRange( r.top + 1, r.bottom - 2 )));
+		} while (pos == level.entrance() || level.map[pos] == Terrain.REGION_DECO);
+
+		Item item = Reflection.newInstance(Random.element(startingRoomLoot));
+		level.drop(item, pos);
+
+		Random.popGenerator();
 	}
 
 	public static void placeEarlyGuidePages(Level level, Room r){
