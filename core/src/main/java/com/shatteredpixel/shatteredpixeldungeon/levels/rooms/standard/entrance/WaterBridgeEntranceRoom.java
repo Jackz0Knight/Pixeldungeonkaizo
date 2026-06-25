@@ -88,6 +88,7 @@ public class WaterBridgeEntranceRoom extends WaterBridgeRoom {
 		}
 
 		EntranceRoom.placeEarlyGuidePages(level, this);
+		EntranceRoom.placeStartingRoomItems(level, this);
 
 	}
 }

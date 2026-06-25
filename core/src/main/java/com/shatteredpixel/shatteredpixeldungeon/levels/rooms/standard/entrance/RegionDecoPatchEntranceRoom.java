@@ -102,6 +102,7 @@ public class RegionDecoPatchEntranceRoom extends RegionDecoPatchRoom {
 		}
 
 		EntranceRoom.placeEarlyGuidePages(level, this);
+		EntranceRoom.placeStartingRoomItems(level, this);
 
 	}
 
